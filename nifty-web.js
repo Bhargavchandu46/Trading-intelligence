@@ -169,7 +169,7 @@ function createServer() {
 
         // HOME PAGE
 
-        if (req.url === '/') {
+        if (pathname === '/') {
 
             return send(
 
@@ -202,7 +202,7 @@ function createServer() {
             );
         }
 
-        const target = routes.get(req.url);
+        const target = routes.get(pathname);
 
         if (!target) {
 
@@ -323,7 +323,7 @@ function createServer() {
                         Buffer.concat(chunks)
                             .toString('utf8'),
 
-                        req.url
+                        pathname
                     )
                 );
             });

@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: nifty_intelligence
+      POSTGRES_USER: nifty_local
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node server/setup-env.mjs first}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - nifty_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nifty_local -d nifty_intelligence"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  nifty_db:

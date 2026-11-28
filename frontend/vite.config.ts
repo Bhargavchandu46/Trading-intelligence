@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createAuth } from './server/auth.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -12,12 +13,13 @@ const names = {
   options: 'nifty-options-backtest.json',
   risk: 'nifty-risk-replay.json',
   filters: 'nifty-strategy-filters.json',
-  paper: 'nifty-paper-trading.json'
+  // Private paper state must not be served to newly registered users.
 };
 export default defineConfig({
   plugins: [react(), {
     name: 'local-report-api',
     configureServer(server) {
+      server.middlewares.use(createAuth().middleware);
       server.middlewares.use('/api/overview', (req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Cache-Control', 'no-store');
@@ -31,16 +33,16 @@ export default defineConfig({
             return x;
           } catch { warnings.push(names[key] + ': unavailable or invalid'); return null; }
         };
-        const h = read('history'), t = read('technical'), o = read('options'), r = read('risk'), f = read('filters'), p = read('paper');
+        const h = read('history'), t = read('technical'), o = read('options'), r = read('risk'), f = read('filters');
         const aligned = !!(h && t && h.tradingDate === t.tradingDate && h.sessionEndExclusive === t.sessionEndExclusive);
         if (!aligned) warnings.push('Historical and technical reports are missing or not aligned.');
         const start = Date.parse((t?.tradingDate ?? '') + 'T09:15:00+05:30') / 1000;
         const end = Date.parse(t?.sessionEndExclusive ?? '') / 1000;
         const candles = aligned && Array.isArray(h?.candles?.['5minute']) ? h.candles['5minute'].filter((c: any) => c.timestamp >= start && c.timestamp < end && [c.timestamp,c.open,c.high,c.low,c.close].every(Number.isFinite) && c.low <= Math.min(c.open,c.close) && c.high >= Math.max(c.open,c.close)).sort((a:any,b:any)=>a.timestamp-b.timestamp).map((c:any)=>({timestamp:c.timestamp,open:c.open,high:c.high,low:c.low,close:c.close})) : [];
         const m = (x:any) => x ? {trades:x.trades,netINR:x.netINR,winRate:x.winRate,profitFactor:x.profitFactor,maxClosedTradeDrawdownINR:x.maxClosedTradeDrawdownINR} : null;
-        res.end(JSON.stringify({mode:'LOCAL_ONLY',warnings,market:{date:t?.tradingDate,through:t?.sessionEndExclusive,close:t?.analysis?.['5minute']?.close,trend:t?.overallTrend,rsi:t?.analysis?.['5minute']?.rsi14,ema9:t?.analysis?.['5minute']?.ema9,ema21:t?.analysis?.['5minute']?.ema21,candles},options:m(o?.metrics),risk:m(r?.filtered),filters:Array.isArray(f?.results)?f.results.map((x:any)=>({name:x.name,status:x.status,metrics:m(x.metrics)})):[],paper:p?.mode==='MANUAL_PAPER_SIMULATION'?{capital:p.config?.capital,equity:p.equity,position:!!p.position,completed:Array.isArray(p.trades)?p.trades.length:null,lastTime:p.lastTime}:null}));
+        res.end(JSON.stringify({mode:'LOCAL_ONLY',warnings,market:{date:t?.tradingDate,through:t?.sessionEndExclusive,close:t?.analysis?.['5minute']?.close,trend:t?.overallTrend,rsi:t?.analysis?.['5minute']?.rsi14,ema9:t?.analysis?.['5minute']?.ema9,ema21:t?.analysis?.['5minute']?.ema21,candles},options:m(o?.metrics),risk:m(r?.filtered),filters:Array.isArray(f?.results)?f.results.map((x:any)=>({name:x.name,status:x.status,metrics:m(x.metrics)})):[],paper:null}));
       });
     }
   }],
-  server:{host:'127.0.0.1',port:5173,strictPort:true}
+  server:{host:'127.0.0.1',port:5173,strictPort:true,fs:{strict:true,allow:[fileURLToPath(new URL('.',import.meta.url))],deny:['.env','.env.*','*.{crt,pem,key}','**/.git/**','**/reports/**','**/private-data/**','**/server/**']}}
 });

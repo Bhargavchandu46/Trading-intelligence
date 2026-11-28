@@ -1,0 +1,47 @@
+{
+  "name": "playwright-practice",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "nifty:history": "playwright test nifty-multisession.spec.js --project=chromium --workers=1 --retries=0",
+    "nifty:technical": "playwright test nifty-technical.spec.js --project=chromium --workers=1 --retries=0",
+    "nifty:combined": "playwright test nifty-research.spec.js --project=chromium --workers=1 --retries=0",
+    "nifty:research": "npm run nifty:history && npm run nifty:technical && npm run nifty:combined && npm run nifty:compare && npm run nifty:futures && npm run nifty:sectors && npm run nifty:structure && npm run nifty:intelligence",
+    "nifty:futures": "playwright test nifty-futures.spec.js --project=chromium --workers=1 --retries=0",
+    "nifty:structure": "playwright test nifty-structure.spec.js --project=chromium --workers=1 --retries=0",
+    "nifty:monitor": "node nifty-monitor.js",
+    "nifty:monitor:test": "node nifty-monitor.js --dry-run",
+    "nifty:monitor:once": "node nifty-monitor.js --once",
+    "nifty:intelligence": "node nifty-intelligence.js",
+    "nifty:compare": "playwright test nifty-comparison.spec.js --project=chromium --workers=1 --retries=0",
+    "nifty:sectors": "playwright test nifty-sectors.spec.js --project=chromium --workers=1 --retries=0",
+    "nifty:dashboard": "node dashboard.js",
+    "nifty:alerts": "node nifty-alerts.js --preview",
+    "nifty:backtest": "node nifty-backtest.js",
+    "nifty:strategy": "node nifty-strategy-compare.js",
+    "nifty:options:history": "node nifty-expired-options.js",
+    "nifty:risk": "node nifty-risk-replay.js",
+    "nifty:filters": "node nifty-strategy-filters.js",
+    "nifty:options:dashboard": "node nifty-options-dashboard.js",
+    "nifty:paper:dashboard": "node nifty-paper-dashboard.js",
+    "nifty:stream": "node nifty-live-stream.js live",
+    "nifty:stream:test": "node nifty-live-stream.js demo",
+    "nifty:auto:test": "node nifty-paper-auto.js demo",
+    "nifty:auto:shadow": "node nifty-paper-auto.js shadow",
+    "nifty:check": "node nifty-start.js check",
+    "nifty:start": "node nifty-start.js offline",
+    "nifty:live": "node nifty-start.js live"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^26.6.6"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}
